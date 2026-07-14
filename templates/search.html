@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{% if q %}“{{ q }}” — Search{% else %}Search{% endif %} — Memory Wiki{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <a class="back-link" href="/">← Archive</a>
+  <p class="eyebrow">Search</p>
+  {% if q %}
+    <h1 class="display">“{{ q }}”</h1>
+    <p class="lede">
+      {% if total_hits %}
+        {{ total_hits }} match{{ '' if total_hits == 1 else 'es' }} across
+        {{ session_count }} session{{ '' if session_count == 1 else 's' }}.
+      {% else %}
+        No matches found.
+      {% endif %}
+    </p>
+  {% else %}
+    <h1 class="display">Search the archive</h1>
+    <p class="lede">Full-text search across every message, powered by SQLite FTS5.</p>
+  {% endif %}
+</header>
+
+{% if q and groups %}
+<div class="results">
+  {% for g in groups %}
+  <section class="result-group stagger" style="--i: {{ loop.index0 }}">
+    <a class="result-head" href="/session/{{ g.session_id }}">
+      <span class="badge badge-{{ g.source|default('unknown') }}">{{ g.source|default('unknown') }}</span>
+      <h3>{{ g.title }}</h3>
+      <span class="result-when">{{ g.started_at|datetime }}</span>
+    </a>
+    <ul class="hits">
+      {% for h in g.hits %}
+      <li class="hit">
+        <span class="hit-role hit-{{ h.role }}">{{ h.label }}</span>
+        <span class="hit-snippet">{{ h.snippet|safe }}</span>
+        <span class="hit-time">{{ h.time }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    <a class="result-open" href="/session/{{ g.session_id }}">Open conversation →</a>
+  </section>
+  {% endfor %}
+</div>
+{% elif q %}
+<div class="empty-state">
+  <span class="empty-mark">⌕</span>
+  <p>Nothing matched <strong>“{{ q }}”</strong>. Try a different term.</p>
+</div>
+{% endif %}
+{% endblock %}

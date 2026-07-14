@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Not found — Memory Wiki{% endblock %}
+
+{% block content %}
+<div class="empty-state tall">
+  <span class="empty-mark">∅</span>
+  <h1 class="display">No such {{ what }}</h1>
+  <p>That {{ what }} doesn’t exist in the archive.</p>
+  <a class="back-link" href="/">← Back to the archive</a>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ day_label }} — Memory Wiki{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <a class="back-link" href="/">← Archive</a>
+  <p class="eyebrow">Daily log</p>
+  <h1 class="display">{{ day_label }}</h1>
+  <p class="lede">{{ sessions|length }} session{{ '' if sessions|length == 1 else 's' }} on this day.</p>
+</header>
+
+{% if sessions %}
+<div class="subject-grid">
+  {% for s in sessions %}
+  <a class="subject-card stagger" style="--i: {{ loop.index0 }}" href="/session/{{ s.id }}">
+    <div class="subject-card-top">
+      <span class="badge badge-{{ s.source|default('unknown') }}">{{ s.source|default('unknown') }}</span>
+      <span class="msg-count">{{ s.msg_count }} msg</span>
+    </div>
+    <h3 class="subject-title">{{ s|title_or_untitled }}</h3>
+    <div class="subject-meta">
+      <span>{{ s.started_at|time }}</span>
+      <span class="dot-sep">·</span>
+      <span>{{ s.started_at|duration(s.ended_at) }}</span>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<p class="empty">No sessions recorded on this day.</p>
+{% endif %}
+{% endblock %}

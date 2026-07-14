@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ session|title_or_untitled }} — Memory Wiki{% endblock %}
+
+{% block content %}
+<header class="page-head session-head">
+  <a class="back-link" href="/">← Archive</a>
+  <h1 class="display session-title">{{ session|title_or_untitled }}</h1>
+
+  <div class="meta-row">
+    <span class="badge badge-{{ session.source|default('unknown') }}">{{ session.source|default('unknown') }}</span>
+    <span class="meta-pill"><span class="k">When</span> {{ session.started_at|datetime }}</span>
+    <span class="meta-pill"><span class="k">Duration</span> {{ session.started_at|duration(session.ended_at) }}</span>
+    <span class="meta-pill"><span class="k">Model</span> {{ session.model or 'unknown' }}</span>
+    <span class="meta-pill"><span class="k">Messages</span> {{ session.msg_count }}</span>
+    {% if session.estimated_cost_usd %}
+    <span class="meta-pill"><span class="k">Cost</span> {{ session.estimated_cost_usd|cost }}</span>
+    {% endif %}
+    {% if day_key %}
+    <a class="meta-pill link" href="/day/{{ day_key }}"><span class="k">Day</span> view all →</a>
+    {% endif %}
+  </div>
+</header>
+
+{% if messages %}
+<div class="toolbar">
+  <button class="ghost-btn" id="toggleTools">Expand all tool calls</button>
+</div>
+
+<div class="chat">
+  {% for m in messages %}
+  <article class="msg msg-{{ m.role }}">
+    <div class="avatar avatar-{{ m.role }}">
+      {% if m.role == 'user' %}U{% elif m.role == 'assistant' %}E{% else %}⚙{% endif %}
+    </div>
+    <div class="msg-body">
+      <div class="msg-head">
+        <span class="msg-role">{{ m.label }}{% if m.tool_name %} <span class="tool-tag">{{ m.tool_name }}</span>{% endif %}</span>
+        <span class="msg-time">{{ m.time }}</span>
+      </div>
+
+      {% if m.role == 'tool' %}
+        <details class="tool-block">
+          <summary>Tool result{% if m.tool_name %} · <code>{{ m.tool_name }}</code>{% endif %}</summary>
+          <pre class="code"><code>{{ m.tool_body }}</code></pre>
+        </details>
+      {% else %}
+        {% if m.reasoning %}
+        <details class="reasoning-block">
+          <summary>Reasoning</summary>
+          <div class="reasoning-text">{{ m.reasoning }}</div>
+        </details>
+        {% endif %}
+
+        {% if m.body_html %}
+        <div class="prose">{{ m.body_html|safe }}</div>
+        {% endif %}
+
+        {% if m.tool_calls %}
+        <details class="tool-block toolcall">
+          <summary>Called {{ m.tool_calls|length }} tool{{ '' if m.tool_calls|length == 1 else 's' }}</summary>
+          {% for c in m.tool_calls %}
+          <div class="toolcall-item">
+            <span class="toolcall-name">⚙ {{ c.name }}</span>
+            {% if c.args and c.args != '""' %}<pre class="code"><code>{{ c.args }}</code></pre>{% endif %}
+          </div>
+          {% endfor %}
+        </details>
+        {% endif %}
+
+        {% if not m.body_html and not m.reasoning and not m.tool_calls %}
+        <div class="prose muted"><em>(no text content)</em></div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<p class="empty">This session has no displayable messages.</p>
+{% endif %}
+{% endblock %}
